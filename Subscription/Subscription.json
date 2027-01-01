@@ -3,15 +3,13 @@
   "version": 1,
   "profiles": [
     {
-      "remarks": "Psiphon - Iran",
+      "remarks": "Iran",
       "address": "auto-scan",
       "protocol": "masque",
       "transport": "h3",
-      "scan": "balanced",
-      "psiphon": "chain",
-      "psiphon_mode": "auto",
-      "region": "ir"
-    },
+      "scan": "turbo",
+      "exit_loc": "ir"
+          },
     {
       "remarks": "Psiphon - America",
       "address": "auto-scan",
