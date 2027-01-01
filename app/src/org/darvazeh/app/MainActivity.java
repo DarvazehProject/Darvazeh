@@ -3,7 +3,9 @@ package org.darvazeh.app;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.net.VpnService;
@@ -401,24 +403,143 @@ public class MainActivity extends Activity implements Core.Listener {
         }
     }
 
+    /** Trash-can icon drawn as a vector, colored from the current theme. */
+    private class TrashView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        TrashView() {
+            super(MainActivity.this);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+            paint.setStrokeWidth(App.dp(MainActivity.this, 2));
+            paint.setColor(App.muted(MainActivity.this));
+            setContentDescription(App.t(MainActivity.this, "delete"));
+            // Borderless ripple so the tap target is visible on touch.
+            android.util.TypedValue tv = new android.util.TypedValue();
+            if (getTheme().resolveAttribute(
+                    android.R.attr.selectableItemBackgroundBorderless, tv, true))
+                setBackgroundResource(tv.resourceId);
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            super.onDraw(canvas);
+            float w = getWidth(), h = getHeight();
+            float cx = w / 2f;
+            float u = Math.min(w, h) / 24f; // 24-unit grid, icon ~20dp
+            // Lid + handle
+            canvas.drawLine(cx - 7 * u, h / 2f - 7 * u,
+                            cx + 7 * u, h / 2f - 7 * u, paint);
+            canvas.drawLine(cx - 3 * u, h / 2f - 7 * u,
+                            cx - 3 * u, h / 2f - 9.5f * u, paint);
+            canvas.drawLine(cx - 3 * u, h / 2f - 9.5f * u,
+                            cx + 3 * u, h / 2f - 9.5f * u, paint);
+            canvas.drawLine(cx + 3 * u, h / 2f - 9.5f * u,
+                            cx + 3 * u, h / 2f - 7 * u, paint);
+            // Bin body (slightly tapered)
+            android.graphics.Path bin = new android.graphics.Path();
+            bin.moveTo(cx - 5.5f * u, h / 2f - 5 * u);
+            bin.lineTo(cx - 4.5f * u, h / 2f + 9 * u);
+            bin.lineTo(cx + 4.5f * u, h / 2f + 9 * u);
+            bin.lineTo(cx + 5.5f * u, h / 2f - 5 * u);
+            canvas.drawPath(bin, paint);
+            // Inner lines
+            canvas.drawLine(cx - 2 * u, h / 2f - 2 * u,
+                            cx - 1.6f * u, h / 2f + 6 * u, paint);
+            canvas.drawLine(cx, h / 2f - 2 * u, cx, h / 2f + 6 * u, paint);
+            canvas.drawLine(cx + 2 * u, h / 2f - 2 * u,
+                            cx + 1.6f * u, h / 2f + 6 * u, paint);
+        }
+    }
+
+    /**
+     * Delete one server/profile from its subscription list and persist.
+     * If it is the connected/connecting server, disconnect cleanly
+     * first. A later sub update may bring default-sub profiles back;
+     * that is expected.
+     */
+    private void deleteProfile(JSONObject p, int index, int subIndex) {
+        if (App.singlePiece(this)) return; // sub section inactive
+        try {
+            JSONArray subs = store.getJSONArray("subs");
+            if (subIndex < 0 || subIndex >= subs.length()) return;
+            JSONArray profiles = subs.getJSONObject(subIndex)
+                .optJSONArray("profiles");
+            if (profiles == null || index < 0 || index >= profiles.length())
+                return;
+            // The list may have changed since this row was drawn; only
+            // delete if the row still points at the same profile.
+            if (!profiles.getJSONObject(index).toString().equals(p.toString())) {
+                refreshConfigs();
+                return;
+            }
+            String key = subIndex + ":" + index;
+            if (key.equals(pendingKey)) { pendingEnv = null; pendingKey = null; }
+            if (Core.state != Core.IDLE && key.equals(Core.activeKey)) {
+                Intent stop = new Intent(this, DarvazehVpnService.class);
+                stop.setAction(DarvazehVpnService.ACTION_STOP);
+                try { startService(stop); } catch (Throwable ignored) {}
+                Core.activeKey = null;
+            } else {
+                // Keep the live connection's key pointing at its server
+                // after indexes shift.
+                Core.activeKey = shiftedKey(Core.activeKey, subIndex, index);
+            }
+            pendingKey = shiftedKey(pendingKey, subIndex, index);
+
+            profiles.remove(index);
+
+            // Keep the selection valid after removal.
+            JSONObject sel = store.optJSONObject("selected");
+            if (sel != null) {
+                int selected = sel.optInt(String.valueOf(subIndex), 0);
+                if (index < selected) selected--;
+                if (selected >= profiles.length())
+                    selected = Math.max(0, profiles.length() - 1);
+                sel.put(String.valueOf(subIndex), selected);
+                store.put("selected", sel);
+            }
+            App.saveStore(this, store);
+        } catch (Exception ignored) {}
+        refreshConfigs();
+    }
+
+    /** Adjust a "sub:index" key after a profile before it is deleted. */
+    private static String shiftedKey(String key, int subIndex, int index) {
+        if (key == null) return null;
+        try {
+            String[] parts = key.split(":");
+            if (parts.length != 2) return key;
+            int sub = Integer.parseInt(parts[0]);
+            int idx = Integer.parseInt(parts[1]);
+            if (sub == subIndex && idx > index) idx--;
+            return sub + ":" + idx;
+        } catch (Exception e) { return key; }
+    }
+
     private View configRow(JSONObject p, int index, boolean selected, int subIndex) {
         LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
         row.setBackgroundColor(selected ? App.selectedSurface(this) : App.bg(this));
         int pad = App.dp(this, 12);
         row.setPadding(pad, pad, pad, pad);
         int fg = App.text(this);
         int fgMuted = App.muted(this);
 
+        LinearLayout texts = new LinearLayout(this);
+        texts.setOrientation(LinearLayout.VERTICAL);
+
         String remarks = p.optString("remarks", "");
         if (remarks.isEmpty()) remarks = "AETHER";
         TextView remarksView = App.label(this, remarks, 16, fg);
         if (selected) remarksView.setTypeface(Typeface.DEFAULT_BOLD);
-        row.addView(remarksView);
+        texts.addView(remarksView);
 
         String address = p.optString("address", "auto-scan");
         String port = p.has("port") ? String.valueOf(p.opt("port")) : "auto-scan";
-        row.addView(App.label(this, address + ":" + port, 13, fgMuted));
+        texts.addView(App.label(this, address + ":" + port, 13, fgMuted));
 
         String protocol = p.optString("protocol", "masque").toUpperCase(java.util.Locale.US);
         String tags = "AETHER / " + protocol;
@@ -428,7 +549,25 @@ public class MainActivity extends Activity implements Core.Listener {
         String tor = p.optString("tor", "");
         if (!tor.isEmpty() && !tor.equals("off") && !tor.equals("false"))
             tags += "   TOR";
-        row.addView(App.label(this, tags, 12, fgMuted));
+        texts.addView(App.label(this, tags, 12, fgMuted));
+
+        // Delete (trash) icon on the physical right of the row with a
+        // full 48dp touch target; tapping it deletes only this server
+        // and does not trigger the row's connect click.
+        TrashView trash = new TrashView();
+        trash.setOnClickListener(v -> deleteProfile(p, index, subIndex));
+        LinearLayout.LayoutParams trashLp = new LinearLayout.LayoutParams(
+            App.dp(this, 48), App.dp(this, 48));
+        LinearLayout.LayoutParams textsLp = new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        if (App.isFa(this)) {
+            // RTL: first child sits on the right.
+            row.addView(trash, trashLp);
+            row.addView(texts, textsLp);
+        } else {
+            row.addView(texts, textsLp);
+            row.addView(trash, trashLp);
+        }
 
         row.setOnClickListener(v -> {
             if (App.singlePiece(this)) return; // sub section inactive
