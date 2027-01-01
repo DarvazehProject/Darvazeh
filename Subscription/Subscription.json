@@ -3,77 +3,51 @@
   "version": 1,
   "profiles": [
     {
-      "remarks": "Iran",
+      "remarks": "Masque H2",
       "address": "auto-scan",
       "protocol": "masque",
-      "transport": "h3",
-      "scan": "turbo",
-      "exit_loc": "ir"
-          },
+      "transport": "h2",
+      "scan": "balanced"
+    },
     {
-      "remarks": "Psiphon - America",
+      "remarks": "Masque H2 + Psiphon - Iran",
       "address": "auto-scan",
       "protocol": "masque",
-      "transport": "h3",
+      "transport": "h2",
+      "scan": "balanced",
+      "psiphon": "chain",
+      "psiphon_mode": "auto",
+      "region": "ir"
+    },
+    {
+      "remarks": "Masque H2 + Psiphon - America",
+      "address": "auto-scan",
+      "protocol": "masque",
+      "transport": "h2",
       "scan": "balanced",
       "psiphon": "chain",
       "psiphon_mode": "auto",
       "region": "us"
     },
     {
-      "remarks": "Psiphon - Japan",
+      "remarks": "Masque H2 + Psiphon - Japan",
       "address": "auto-scan",
       "protocol": "masque",
-      "transport": "h3",
+      "transport": "h2",
       "scan": "balanced",
       "psiphon": "chain",
       "psiphon_mode": "auto",
       "region": "jp"
     },
     {
-      "remarks": "Psiphon - England",
+      "remarks": "Masque H2 + Psiphon - England",
       "address": "auto-scan",
       "protocol": "masque",
-      "transport": "h3",
+      "transport": "h2",
       "scan": "balanced",
       "psiphon": "chain",
       "psiphon_mode": "auto",
       "region": "gb"
-    },
-    {
-      "remarks": "NAT64 - NL",
-      "address": "auto-scan",
-      "protocol": "gool",
-      "scan": "balanced",
-      "nat64": "2a00:1098:2b::1:0:0/96"
-    },
-    {
-      "remarks": "NAT64 - GB",
-      "address": "auto-scan",
-      "protocol": "gool",
-      "scan": "balanced",
-      "nat64": "2a00:1098:2c::5:0:0/96"
-    },
-    {
-      "remarks": "NAT64 - FI",
-      "address": "auto-scan",
-      "protocol": "gool",
-      "scan": "balanced",
-      "nat64": "2a01:4f9:c010:3f02:64::/96"
-    },
-    {
-      "remarks": "NAT64 - US 1",
-      "address": "auto-scan",
-      "protocol": "gool",
-      "scan": "balanced",
-      "nat64": "2602:fc59:11:64::/96"
-    },
-    {
-      "remarks": "NAT64 - US 2",
-      "address": "auto-scan",
-      "protocol": "gool",
-      "scan": "balanced",
-      "nat64": "2602:fc59:b0:64::/96"
     }
   ]
 }
