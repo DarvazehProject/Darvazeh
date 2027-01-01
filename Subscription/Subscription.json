@@ -3,51 +3,131 @@
   "version": 1,
   "profiles": [
     {
-      "remarks": "Masque H2",
-      "address": "auto-scan",
+      "remarks": "ایران 🇮🇷 TCP",
+      "address": "[2606:4700:103::a29f:c6c4]:443",
       "protocol": "masque",
       "transport": "h2",
-      "scan": "balanced"
+      "scan": "turbo",
+      "scan_ip": "ipv6",
+      "sni": "grok.com"
     },
     {
-      "remarks": "Masque H2 + Psiphon - Iran",
-      "address": "auto-scan",
+      "remarks": "ایران 🇮🇷 UDP",
+      "address": "162.159.198.2:8095",
       "protocol": "masque",
-      "transport": "h2",
-      "scan": "balanced",
-      "psiphon": "chain",
-      "psiphon_mode": "auto",
-      "region": "ir"
+      "transport": "h3",
+      "scan": "turbo",
+      "scan_ip": "ipv4",
+      "sni": "grok.com",
+      "fingerprint": "firefox",
+      "opener": "stun"
     },
     {
-      "remarks": "Masque H2 + Psiphon - America",
-      "address": "auto-scan",
+      "remarks": "آمریکا 🇺🇸 / TCP",
+      "address": "[2606:4700:103::a29f:c6c4]:443",
       "protocol": "masque",
       "transport": "h2",
-      "scan": "balanced",
+      "scan": "turbo",
+      "scan_ip": "ipv6",
+      "sni": "grok.com",
       "psiphon": "chain",
       "psiphon_mode": "auto",
       "region": "us"
     },
     {
-      "remarks": "Masque H2 + Psiphon - Japan",
-      "address": "auto-scan",
+      "remarks": "آمریکا 🇺🇸 / UDP",
+      "address": "162.159.198.2:8095",
+      "protocol": "masque",
+      "transport": "h3",
+      "scan": "turbo",
+      "scan_ip": "ipv4",
+      "sni": "grok.com",
+      "psiphon": "chain",
+      "psiphon_mode": "auto",
+      "region": "us"
+    },
+    {
+      "remarks": "آلمان 🇩🇪 / TCP",
+      "address": "[2606:4700:103::a29f:c6c4]:443",
       "protocol": "masque",
       "transport": "h2",
-      "scan": "balanced",
+      "scan": "turbo",
+      "scan_ip": "ipv6",
+      "sni": "grok.com",
+      "psiphon": "chain",
+      "psiphon_mode": "auto",
+      "region": "de"
+    },
+    {
+      "remarks": "آلمان 🇩🇪 / UDP",
+      "address": "162.159.198.2:8095",
+      "protocol": "masque",
+      "transport": "h3",
+      "scan": "turbo",
+      "scan_ip": "ipv4",
+      "sni": "grok.com",
+      "psiphon": "chain",
+      "psiphon_mode": "auto",
+      "region": "de"
+    },
+    {
+      "remarks": "ژاپن 🇯🇵 / TCP",
+      "address": "[2606:4700:103::a29f:c6c4]:443",
+      "protocol": "masque",
+      "transport": "h2",
+      "scan": "turbo",
+      "scan_ip": "ipv6",
+      "sni": "grok.com",
       "psiphon": "chain",
       "psiphon_mode": "auto",
       "region": "jp"
     },
     {
-      "remarks": "Masque H2 + Psiphon - England",
-      "address": "auto-scan",
+      "remarks": "ژاپن 🇯🇵 / UDP",
+      "address": "162.159.198.1:4500",
       "protocol": "masque",
-      "transport": "h2",
-      "scan": "balanced",
+      "transport": "h3",
+      "scan": "turbo",
+      "scan_ip": "ipv4",
+      "sni": "grok.com",
       "psiphon": "chain",
       "psiphon_mode": "auto",
-      "region": "gb"
+      "region": "jp"
+    },
+    {
+      "remarks": "هلند 🇳🇱 / NAT64",
+      "address": "auto-scan",
+      "protocol": "gool",
+      "scan": "balanced",
+      "nat64": "2a00:1098:2b::1:0:0/96"
+    },
+    {
+      "remarks": "انگلیس 🇬🇧 / NAT64",
+      "address": "auto-scan",
+      "protocol": "gool",
+      "scan": "balanced",
+      "nat64": "2a00:1098:2c::5:0:0/96"
+    },
+    {
+      "remarks": "فنلاند 🇫🇮 / NAT64",
+      "address": "auto-scan",
+      "protocol": "gool",
+      "scan": "balanced",
+      "nat64": "2a01:4f9:c010:3f02:64::/96"
+    },
+    {
+      "remarks": "آمریکا 🇺🇸 / NAT64 1",
+      "address": "auto-scan",
+      "protocol": "gool",
+      "scan": "balanced",
+      "nat64": "2602:fc59:11:64::/96"
+    },
+    {
+      "remarks": "آمریکا 🇺🇸 / NAT64 2",
+      "address": "auto-scan",
+      "protocol": "gool",
+      "scan": "balanced",
+      "nat64": "2602:fc59:b0:64::/96"
     }
   ]
 }
