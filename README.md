@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="logo.jpg" alt="دروازه / Darvazeh" width="100%">
-
 # دروازه
 ### Darvazeh
 
