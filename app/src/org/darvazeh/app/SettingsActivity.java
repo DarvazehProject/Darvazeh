@@ -27,6 +27,8 @@ import java.util.List;
 
 public class SettingsActivity extends Activity {
     private final List<View> connectionViews = new ArrayList<>();
+    private final List<View> psiphonViews = new ArrayList<>();
+    private final List<View> torViews = new ArrayList<>();
     private Switch singlePieceSwitch;
     private boolean appliedDark;
 
@@ -52,6 +54,8 @@ public class SettingsActivity extends Activity {
 
     private void buildUi() {
         connectionViews.clear();
+        psiphonViews.clear();
+        torViews.clear();
         App.applyWindow(this);
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(App.bg(this));
@@ -229,11 +233,11 @@ public class SettingsActivity extends Activity {
             sw.setOnCheckedChangeListener((b, checked) ->
                 App.prefs(this).edit().putBoolean("adv_" + f.key, checked).apply());
             box.addView(sw, App.matchWrap(this, 4));
-            if (isConnection) connectionViews.add(sw);
+            track(sw, f, isConnection);
         } else if (f.type == SettingsDef.CHOICE) {
             TextView choiceLabel = App.label(this, title, 14, App.muted(this));
             box.addView(choiceLabel, App.matchWrap(this, 12));
-            if (isConnection) connectionViews.add(choiceLabel);
+            track(choiceLabel, f, isConnection);
             String current = sp.getString("adv_" + f.key, "");
             Spinner spinner = new Spinner(this);
             java.util.List<String> labels = new ArrayList<>();
@@ -254,15 +258,17 @@ public class SettingsActivity extends Activity {
                     if (first[0]) { first[0] = false; return; }
                     App.prefs(SettingsActivity.this).edit()
                         .putString("adv_" + f.key, values.get(position)).apply();
+                    if (f.key.equals("psiphon") || f.key.equals("tor"))
+                        applyAdvancedEnabled();
                 }
                 @Override public void onNothingSelected(AdapterView<?> parent) {}
             });
             box.addView(spinner, App.matchWrap(this, 4));
-            if (isConnection) connectionViews.add(spinner);
+            track(spinner, f, isConnection);
         } else {
             TextView textLabel = App.label(this, title, 14, App.muted(this));
             box.addView(textLabel, App.matchWrap(this, 12));
-            if (isConnection) connectionViews.add(textLabel);
+            track(textLabel, f, isConnection);
             EditText et = new EditText(this);
             et.setText(sp.getString("adv_" + f.key, ""));
             App.styleEditText(et);
@@ -279,8 +285,16 @@ public class SettingsActivity extends Activity {
                 }
             });
             box.addView(et, App.matchWrap(this, 2));
-            if (isConnection) connectionViews.add(et);
+            track(et, f, isConnection);
         }
+    }
+
+    private void track(View v, SettingsDef.Field f, boolean isConnection) {
+        if (isConnection) connectionViews.add(v);
+        if (f.key.equals("psiphon") || f.key.startsWith("psiphon_"))
+            psiphonViews.add(v);
+        else if (f.key.equals("tor") || f.key.startsWith("tor_"))
+            torViews.add(v);
     }
 
     private void applyAdvancedEnabled() {
@@ -289,6 +303,19 @@ public class SettingsActivity extends Activity {
         // and applies on top of the subscription profile.
         boolean enabled = App.singlePiece(this);
         for (View v : connectionViews) setEnabledRecursive(v, enabled);
+        if (!enabled) return;
+        // Single-piece on: Psiphon and Tor are mutually exclusive in the
+        // UI. Whichever is enabled grays out the other section entirely
+        // (selector + all its settings); both off leaves both normal.
+        // If both were somehow left on, keep both usable so the user
+        // can turn one off.
+        SharedPreferences sp = App.prefs(this);
+        boolean psiphonOn = !sp.getString("adv_psiphon", "").isEmpty();
+        boolean torOn = !sp.getString("adv_tor", "").isEmpty();
+        if (psiphonOn && !torOn)
+            for (View v : torViews) setEnabledRecursive(v, false);
+        else if (torOn && !psiphonOn)
+            for (View v : psiphonViews) setEnabledRecursive(v, false);
     }
 
     private void setEnabledRecursive(View v, boolean enabled) {

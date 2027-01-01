@@ -584,7 +584,9 @@ public final class App {
         // so the SOCKS bind is honored either way; socksPort/Host read the
         // same preference and stay consistent with the core env.
         String bind = prefs(c).getString("adv_bind", "");
-        env.put("AETHER_SOCKS", bind == null || bind.trim().isEmpty() ? "127.0.0.1:1819" : bind.trim());
+        boolean allowLan = prefs(c).getBoolean("adv_allow_lan", false);
+        env.put("AETHER_SOCKS", bind == null || bind.trim().isEmpty()
+            ? (allowLan ? "0.0.0.0:1819" : "127.0.0.1:1819") : bind.trim());
         // Deterministic defaults (core prompts are terminal-only, but be explicit).
         env.put("AETHER_PROTOCOL", "masque");
         env.put("AETHER_SCAN", "balanced");
@@ -1002,5 +1004,10 @@ public final class App {
 
     public static boolean singlePiece(Context c) {
         return prefs(c).getBoolean("single_piece", false);
+    }
+
+    /** Proxy mode (SOCKS5 only, no TUN); default is Full VPN. */
+    public static boolean proxyMode(Context c) {
+        return "proxy".equals(prefs(c).getString("adv_mode", "vpn"));
     }
 }

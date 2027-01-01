@@ -542,6 +542,11 @@ public class MainActivity extends Activity implements Core.Listener {
     private void requestVpn(Map<String, String> env, String key) {
         pendingEnv = env;
         pendingKey = key;
+        if (App.proxyMode(this)) {
+            // Proxy mode needs no VPN permission and starts no TUN.
+            startVpn(env, key);
+            return;
+        }
         Intent prepare = VpnService.prepare(this);
         if (prepare != null) {
             startActivityForResult(prepare, REQ_VPN);
@@ -592,6 +597,7 @@ public class MainActivity extends Activity implements Core.Listener {
             Intent i = new Intent(this, DarvazehVpnService.class);
             i.setAction(DarvazehVpnService.ACTION_START);
             i.putExtra(DarvazehVpnService.EXTRA_ENV, new JSONObject(env).toString());
+            i.putExtra(DarvazehVpnService.EXTRA_PROXY, App.proxyMode(this));
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
             else startService(i);
         } catch (Throwable t) {

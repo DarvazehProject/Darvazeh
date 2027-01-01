@@ -213,6 +213,9 @@ public final class SettingsDef {
 
         // ---- Local network ----
         Category local = new Category("شبکهٔ محلی", "Local network");
+        local.add(choice("mode", null, "حالت اتصال", "Connection mode",
+            "vpn", "VPN کامل", "Full VPN",
+            "proxy", "حالت پروکسی", "Proxy mode"));
         local.add(text("bind", "AETHER_SOCKS", "پورت SOCKS5 محلی (آدرس:پورت)", "Local SOCKS5 (address:port)"));
         local.add(text("http_proxy", "AETHER_HTTP_PROXY", "پروکسی HTTP محلی", "Local HTTP proxy"));
         local.add(text("dns", "AETHER_DNS", "DNS داخل تونل", "DNS inside the tunnel"));

@@ -33,11 +33,13 @@ public class DarvazehVpnService extends VpnService {
     public static final String ACTION_START = "org.darvazeh.app.START";
     public static final String ACTION_STOP = "org.darvazeh.app.STOP";
     public static final String EXTRA_ENV = "env";
+    public static final String EXTRA_PROXY = "proxy";
     private static final int NOTIF_ID = 1;
     private static final String CHANNEL = "darvazeh";
 
     private ParcelFileDescriptor tun;
     private String envDns;
+    private boolean proxyMode;
 
     private volatile boolean shuttingDown = false;
 
@@ -59,6 +61,10 @@ public class DarvazehVpnService extends VpnService {
             return START_NOT_STICKY;
         }
         shuttingDown = false;
+        // Mode is snapshotted at connect time; changing it in settings
+        // while connected applies on the next connect, never mid-flight.
+        proxyMode = intent != null
+            && intent.getBooleanExtra(EXTRA_PROXY, false);
         // Android 14+ requires a foreground-service type (specialUse, declared
         // in the manifest); without it startForeground throws and the app crashes.
         if (Build.VERSION.SDK_INT >= 29) {
@@ -88,7 +94,11 @@ public class DarvazehVpnService extends VpnService {
         teardownTun();
         Core.start(this, env, extra, new Core.ReadyCallback() {
             @Override public void onReady() {
-                if (establishTun()) {
+                if (proxyMode) {
+                    // Proxy mode: core SOCKS5 only, no VPN/TUN at all.
+                    Core.setState(Core.CONNECTED);
+                    updateNotification();
+                } else if (establishTun()) {
                     Core.setState(Core.CONNECTED);
                     updateNotification();
                 } else {
